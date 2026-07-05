@@ -1,0 +1,578 @@
+<<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CINEASTA | Cine Futurista 2033</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        /* ================= DISENO Y ESTILOS (CSS) ================= */
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-pink: #ff00ea;
+            --dark-bg: #0b0c10;
+            --gray-panel: #1f2833;
+            --text-light: #c5c6c7;
+            --seat-color: #45a29e;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--dark-bg); color: var(--text-light); line-height: 1.6; }
+        
+        a { color: var(--neon-blue); text-decoration: none; transition: 0.3s; }
+        a:hover { color: var(--neon-pink); text-shadow: 0 0 10px var(--neon-pink); }
+
+        /* Menu de Navegacion */
+        header { background-color: rgba(11, 12, 16, 0.9); padding: 15px 20px; position: fixed; width: 100%; top: 0; z-index: 1000; border-bottom: 2px solid var(--neon-blue); box-shadow: 0 0 15px var(--neon-blue); display: flex; justify-content: space-between; align-items: center;}
+        
+        /* Contenedor del titulo y contador de visitas */
+        .header-titulos { display: flex; flex-direction: column; }
+        header h1 { color: var(--neon-blue); text-transform: uppercase; letter-spacing: 3px; font-size: 1.5em; line-height: 1; }
+        .contador-visitas { color: #00ff00; font-size: 0.75em; margin-top: 5px; opacity: 0.9; letter-spacing: 1px; font-weight: normal; }
+
+        nav ul { list-style: none; display: flex; gap: 15px; flex-wrap: wrap;}
+        
+        section { padding: 100px 20px 40px; max-width: 1200px; margin: auto; border-bottom: 1px solid #333; }
+        h2 { color: var(--neon-pink); text-shadow: 0 0 5px var(--neon-pink); margin-bottom: 20px; text-align: center; font-size: 2.5em; }
+
+        .historia-box { background: var(--gray-panel); padding: 30px; border-radius: 10px; border-left: 5px solid var(--neon-blue); margin-bottom: 30px; }
+        .contador-oferta { font-size: 2em; color: var(--neon-blue); text-align: center; font-weight: bold; background: #000; padding: 10px; border-radius: 5px; border: 1px solid var(--neon-blue); }
+
+        /* Botones de Preventa */
+        .preventa-item { background: #000; border: 1px solid var(--neon-pink); padding: 8px 15px; border-radius: 5px; color: var(--neon-pink); font-weight: bold; text-transform: uppercase; font-size: 0.9em; box-shadow: 0 0 5px var(--neon-pink); cursor: pointer; transition: 0.3s; }
+        .preventa-item:hover { background: var(--neon-pink); color: #000; box-shadow: 0 0 15px var(--neon-pink); transform: scale(1.05); }
+
+        /* Cartelera */
+        .cartelera-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+        .pelicula { background: #000; border: 1px solid var(--neon-blue); padding: 10px; text-align: center; transition: 0.3s; }
+        .pelicula:hover { transform: translateY(-10px); box-shadow: 0 0 15px var(--neon-blue); }
+        .pelicula img { width: 100%; height: 300px; object-fit: cover; border-bottom: 2px solid var(--neon-pink); }
+        button { background: transparent; color: var(--neon-blue); border: 2px solid var(--neon-blue); padding: 10px 20px; cursor: pointer; text-transform: uppercase; font-weight: bold; transition: 0.3s; margin-top: 10px; }
+        button:hover { background: var(--neon-blue); color: #000; box-shadow: 0 0 10px var(--neon-blue); }
+        .btn-pagar-carrito { background: var(--neon-pink); color: #000; border: 2px solid var(--neon-pink); width: 100%; margin-top: 15px; }
+        .btn-pagar-carrito:hover { background: transparent; color: var(--neon-pink); box-shadow: 0 0 15px var(--neon-pink); }
+
+        /* Seccion de Peliculas Futuristas Clasicas interactiva */
+        .lista-futurista { display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; list-style: none; margin-top: 20px;}
+        .lista-futurista li { background: var(--gray-panel); padding: 10px 20px; border-radius: 20px; border: 1px solid var(--neon-blue); color: #fff; font-weight: bold; text-shadow: 0 0 5px var(--neon-blue); cursor: pointer; transition: 0.3s;}
+        .lista-futurista li:hover { background: var(--neon-blue); color: #000; box-shadow: 0 0 15px var(--neon-blue); transform: scale(1.05); }
+
+        /* Detalles e Iframes */
+        .detalle-container { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; margin-top: 30px; }
+        
+        table { width: 100%; max-width: 500px; border-collapse: collapse; background: var(--gray-panel); }
+        th, td { padding: 15px; text-align: center; border: 1px solid var(--neon-blue); }
+        th { background: var(--neon-blue); color: #000; }
+
+        /* Asientos (Grid) y Drag and Drop */
+        .compra-container { display: flex; flex-wrap: wrap; gap: 30px; justify-content: center; }
+        canvas { background: #000; border: 2px solid var(--text-light); border-radius: 10px; box-shadow: inset 0 0 20px var(--neon-blue); display: block; margin: 0 auto 20px;}
+        
+        .mapa-cine-wrapper { background: #000; padding: 20px; border: 1px solid var(--neon-pink); border-radius: 10px; overflow-x: auto;}
+        .grid-asientos { display: grid; grid-template-columns: 30px repeat(12, 1fr); gap: 8px; justify-content: center; text-align: center; min-width: 400px;}
+        .fila-header { font-weight: bold; color: var(--neon-blue); margin-bottom: 5px; }
+        .asiento { font-size: 1.5em; cursor: pointer; transition: 0.2s; user-select: none; color: var(--seat-color);}
+        .asiento:hover { transform: scale(1.3); text-shadow: 0 0 10px var(--neon-blue); }
+        .asiento.seleccionado { color: var(--neon-pink); text-shadow: 0 0 10px var(--neon-pink); }
+        
+        .panel-lateral { display: flex; flex-direction: column; gap: 20px; min-width: 300px;}
+        .drag-items, .drop-zone { background: var(--gray-panel); padding: 20px; border: 2px dashed var(--text-light); border-radius: 10px; }
+        
+        .item-arrastrable { background: #000; border: 1px solid var(--neon-pink); padding: 10px; margin: 10px 0; cursor: pointer; color: var(--neon-pink); font-weight: bold; text-align: center; transition: 0.2s;}
+        .item-arrastrable:hover { box-shadow: 0 0 10px var(--neon-pink); transform: scale(1.02); }
+        
+        .drop-zone.hover { border-color: var(--neon-blue); background: #111; }
+        
+        .total-box { font-size: 1.5em; color: var(--neon-blue); text-align: right; margin-top: 15px; font-weight: bold; border-top: 1px solid #555; padding-top: 10px;}
+        .lista-carrito { list-style: none; margin: 10px 0; font-size: 0.9em;}
+        .lista-carrito li { margin-bottom: 5px; padding-bottom: 5px; border-bottom: 1px dashed #555;}
+
+        /* Formularios */
+        form { display: flex; flex-direction: column; gap: 15px; max-width: 400px; margin: auto; background: var(--gray-panel); padding: 30px; border-radius: 10px; border-top: 5px solid var(--neon-pink); }
+        input, select { padding: 10px; background: #000; border: 1px solid var(--neon-blue); color: white; outline: none; }
+        input:focus, select:focus { box-shadow: 0 0 5px var(--neon-blue); }
+        
+        footer { text-align: center; padding: 20px; background: black; border-top: 1px solid var(--neon-blue); margin-top: 50px;}
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-titulos">
+            <h1>CINEASTA 2033</h1>
+            <div class="contador-visitas">Total de Visitas: <span id="num-visitas">1</span></div>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#historia">Historia</a></li>
+                <li><a href="#cartelera">Cartelera</a></li>
+                <li><a href="#clasicos">Futuristas</a></li>
+                <li><a href="#compra">Boletos/Asientos</a></li>
+                <li><a href="#sesion">Cuenta</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section id="historia">
+        <h2>El Futuro del Entretenimiento</h2>
+        <div class="historia-box">
+            <p><strong>Ano 2033.</strong> La forma de disfrutar peliculas ha evolucionado gracias a los avances tecnologicos. Con el objetivo de ofrecer una experiencia mas comoda, rapida e inmersiva, nacio <strong>CINEASTA</strong>. Una plataforma web que te permite explorar la cartelera holografica, seleccionar tus asientos con mapas interactivos y adquirir combos digitales sin filas.</p>
+            <p><em>Objetivo: Transformar la visita al cine en una experiencia inteligente, moderna y personalizada.</em></p>
+        </div>
+        
+        <p style="text-align:center;">Tiempo restante para reservar con descuento peliculas de preventa:</p>
+        <div class="contador-oferta" id="contadorDisplay">15:00</div>
+        
+        <div style="display: flex; justify-content: center; gap: 15px; margin-top: 20px; flex-wrap: wrap;">
+            <div class="preventa-item" onclick="seleccionarPelicula('La Odisea', true)">1. La Odisea</div>
+            <div class="preventa-item" onclick="seleccionarPelicula('Avenger Doomsday', true)">2. Avenger Doomsday</div>
+            <div class="preventa-item" onclick="seleccionarPelicula('Moana', true)">3. Moana</div>
+        </div>
+    </section>
+
+    <section id="cartelera">
+        <h2>Cartelera Holografica</h2>
+        <p style="text-align: center; margin-bottom: 20px;">Haz clic en "Ver Detalle" para cargar la informacion de la pelicula.</p>
+        <div class="cartelera-grid">
+            <div class="pelicula">
+                <img src="Supergirl.jpg" alt="Poster Supergirl">
+                <h3>Supergirl</h3>
+                <button onclick="cargarDetalle('Supergirl', 'https://www.youtube.com/embed/0DyvZwcvfJQ')">Ver Detalle</button>
+            </div>
+            <div class="pelicula">
+                <img src="Minions e Monstros.jpg" alt="Poster Minions">
+                <h3>Minions y Monstruos</h3>
+                <button onclick="cargarDetalle('Minions y Monstruos', 'https://www.youtube.com/embed/dQw4w9WgXcQ')">Ver Detalle</button>
+            </div>
+            <div class="pelicula">
+                <img src="Kraken Unleashed_ Mythical Sea Monster.jpg" alt="Poster Kraken">
+                <h3>Catastrofe en el mar: Kraken</h3>
+                <button onclick="cargarDetalle('Catatrofe en el mar Kraken', 'https://www.youtube.com/embed/Xba7xsyDz9I')">Ver Detalle</button>
+            </div>
+            <div class="pelicula">
+                <img src="Toy Story 5.jpg" alt="Poster Toy Story 5">
+                <h3>Toy Story 5</h3>
+                <button onclick="cargarDetalle('Toy Story 5', 'https://www.youtube.com/embed/s_qpMMkvHYE')">Ver Detalle</button>
+            </div>
+            <div class="pelicula">
+                <img src="El dia de la revelacion.jpg" alt="Poster Revelacion">
+                <h3>El dia de la revelacion</h3>
+                <button onclick="cargarDetalle('El dia de la revelacion', 'https://www.youtube.com/embed/IBmUJCePEF4')">Ver Detalle</button>
+            </div>
+            <div class="pelicula">
+                <img src="Scary Movie 6.jpg" alt="Poster Scary Movie">
+                <h3>Scary Movie: T.I.</h3>
+                <button onclick="cargarDetalle('Scary Movie', 'https://www.youtube.com/embed/Bl2mW9YtazM')">Ver Detalle</button>
+            </div>
+            <div class="pelicula">
+                <img src="Masters of the Universe.jpg" alt="Poster Masters of the Universe">
+                <h3>Masters of the Universe</h3>
+                <button onclick="cargarDetalle('Masters of the universe', 'https://www.youtube.com/embed/X21JsHLHnY8')">Ver Detalle</button>
+            </div>
+            <div class="pelicula">
+                <img src="The Super Mario Galaxy.jpg" alt="Poster the Super mario galaxy ">
+                <h3> The Super Mario Galaxy</h3>
+                <button onclick="cargarDetalle('The Super Mario Galaxy', 'https://www.youtube.com/embed/ipzEY7c7it8')">Ver Detalle</button>
+            </div>
+            <div class="pelicula">
+                <img src="La posesion de la momia.jpg" alt="Poster La posesion de la momia">
+                <h3>La posesion de la momia</h3>
+                <button onclick="cargarDetalle('La posesion de la momia', 'https://www.youtube.com/embed/az6bdokjRk8')">Ver Detalle</button>
+            </div>
+             <div class="pelicula">
+                <img src="Michael.jpg" alt="Poster Michael">
+                <h3>Michael</h3>
+                <button onclick="cargarDetalle('Michael', 'https://www.youtube.com/embed/wOPLURIeAYc')">Ver Detalle</button>
+        </div>
+    </section>
+
+    <section id="detalle-seccion" style="display: none;">
+        <h2 id="titulo-detalle">Detalle de la Pelicula</h2>
+        <div class="detalle-container">
+            
+            <div id="contenedor-video" style="border: 2px solid var(--neon-pink); box-shadow: 0 0 15px var(--neon-pink); width: 100%; max-width: 560px; height: 315px; position: relative; background: #000; display: flex; align-items: center; justify-content: center; cursor: pointer;" onclick="reproducirVideo()">
+                <div style="z-index: 10; background: rgba(0,0,0,0.8); padding: 15px 30px; border-radius: 5px; border: 1px solid var(--neon-blue); color: var(--neon-blue); font-weight: bold; text-transform: uppercase; transition: 0.3s;" onmouseover="this.style.background='var(--neon-blue)'; this.style.color='#000';" onmouseout="this.style.background='rgba(0,0,0,0.8)'; this.style.color='var(--neon-blue)';">▶ Reproducir Trailer</div>
+            </div>
+
+            <iframe id="video-trailer" src="" title="Trailer" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="display: none; border: 2px solid var(--neon-pink); box-shadow: 0 0 15px var(--neon-pink); width: 100%; max-width: 560px; height: 315px;"></iframe>
+            
+            <div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Formato / Tipo</th>
+                            <th>Precio (USD / Balboas)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Boleto Adulto</td><td>$ 8.00</td></tr>
+                        <tr><td>Boleto Nino</td><td>$ 4.00</td></tr>
+                        <tr><td>Boleto Jubilado</td><td>$ 6.00</td></tr>
+                    </tbody>
+                </table>
+                <br>
+                <button style="width: 100%;" onclick="window.location.href='#compra'">Seleccionar Asientos y Comprar</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="clasicos">
+        <h2>Clasicos del Cine Futurista</h2>
+        <p style="text-align: center;">Haz clic en tu pelicula favorita para verla en la boveda cuantica:</p>
+        <ul class="lista-futurista">
+            <li onclick="seleccionarPelicula('Interstellar', false)">1. Interstellar</li>
+            <li onclick="seleccionarPelicula('La Llegada', false)">2. La Llegada</li>
+            <li onclick="seleccionarPelicula('Contacto', false)">3. Contacto</li>
+            <li onclick="seleccionarPelicula('Matrix', false)">4. Matrix</li>
+            <li onclick="seleccionarPelicula('Dune', false)">5. Dune</li>
+            <li onclick="seleccionarPelicula('The Creator', false)">6. The Creator</li>
+            <li onclick="seleccionarPelicula('Mickey 17', false)">7. Mickey 17</li>
+            <li onclick="seleccionarPelicula('Atlas', false)">8. Atlas</li>
+            <li onclick="seleccionarPelicula('Finch', false)">9. Finch</li>
+            <li onclick="seleccionarPelicula('Chaos Walking', false)">10. Chaos Walking</li>
+        </ul>
+    </section>
+
+    <section id="compra">
+        <h2>Seleccion de Asientos y Combos</h2>
+        <p style="text-align: center; margin-bottom: 20px;">Haz clic en el logo (👤) para elegir tu tipo de boleto.</p>
+        
+        <canvas id="pantallaCine" width="600" height="100"></canvas>
+
+        <div class="compra-container">
+            <div class="mapa-cine-wrapper">
+                <p style="text-align: center; color: var(--neon-blue); margin-bottom: 10px;">SELECCIONA TUS ASIENTOS (A - P)</p>
+                <div class="grid-asientos" id="contenedor-asientos">
+                    </div>
+                <div style="text-align: center; margin-top: 15px; font-size: 0.9em;">
+                    <span style="color: var(--seat-color);">👤 Libre</span> | 
+                    <span style="color: var(--neon-pink);">👤 Seleccionado</span>
+                </div>
+            </div>
+
+            <div class="panel-lateral">
+                <div class="drag-items">
+                    <h3>Area de Combos</h3>
+                    <p style="font-size: 0.9em;">Haz clic o arrastra el combo al carrito:</p>
+                    
+                    <div class="item-arrastrable" draggable="true" id="combo1" data-precio="12" onclick="agregarComboOnClick(this)">Combo Palomitas + Soda ($12.00)</div>
+                    <div class="item-arrastrable" draggable="true" id="combo2" data-precio="5" onclick="agregarComboOnClick(this)">Nachos Galacticos ($5.00)</div>
+                    <div class="item-arrastrable" draggable="true" id="combo3" data-precio="4" onclick="agregarComboOnClick(this)">Refresco Neon ($4.00)</div>
+                </div>
+
+                <div class="drop-zone" id="carrito">
+                    <h3>Carrito Virtual</h3>
+                    <p style="font-size: 0.8em; color: #aaa;">Tus asientos y combos apareceran aqui.</p>
+                    <ul class="lista-carrito" id="lista-articulos">
+                        </ul>
+                    <div class="total-box">
+                        Total: $<span id="total-pagar">0.00</span>
+                    </div>
+                    <button class="btn-pagar-carrito" onclick="window.location.href='#sesion'">Proceder al Pago</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="sesion">
+        <h2>Acceso y Pago Seguro</h2>
+        <div style="display: flex; flex-wrap: wrap; gap: 40px; justify-content: center;">
+            <form id="form-login" onsubmit="iniciarSesion(event)">
+                <h3>Iniciar Sesion</h3>
+                <label>Correo Electronico:</label>
+                <input type="email" required placeholder="tu@correo.com">
+                <label>Contrasena:</label>
+                <input type="password" required placeholder="********">
+                <button type="submit">Entrar</button>
+            </form>
+
+            <form id="form-pago" onsubmit="procesarPago(event)">
+                <label style="margin-top: 10px;">Pelicula Seleccionada:</label>
+                <input type="text" id="pago-pelicula" readonly value="Selecciona una pelicula">
+                
+                <label>Dia de la Funcion:</label>
+                <select id="pago-dia" required>
+                    <option value="" disabled selected>Seleccione el dia</option>
+                    <option value="Lunes">Lunes</option>
+                    <option value="Martes">Martes</option>
+                    <option value="Miercoles">Miercoles</option>
+                    <option value="Jueves">Jueves</option>
+                    <option value="Viernes">Viernes</option>
+                    <option value="Sabado">Sabado</option>
+                    <option value="Domingo">Domingo</option>
+                </select>
+
+                <label>Horario de la Funcion:</label>
+                <select id="pago-hora" required>
+                    <option value="" disabled selected>Seleccione la hora</option>
+                    <option value="1:30 PM">1:30 PM</option>
+                    <option value="3:00 PM">3:00 PM</option>
+                    <option value="4:50 PM">4:50 PM</option>
+                    <option value="7:00 PM">7:00 PM</option>
+                    <option value="8:30 PM">8:30 PM</option>
+                    <option value="10:00 PM">10:00 PM</option>
+                </select>
+
+                <label>Numero de Tarjeta:</label>
+                <input type="text" required pattern="\d{16}" placeholder="1234123412341234" title="16 digitos numericos">
+                
+                <label>Vencimiento:</label>
+                <input type="month" required>
+                
+                <button type="submit">Pagar y Confirmar Boleto</button>
+            </form>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2033 CINEASTA. Todos los derechos reservados bajo la ley intergalactica.</p>
+        <p>Contacto de soporte: <a href="mailto:ayuda@cineasta2033.com">ayuda@cineasta2033.com</a></p>
+    </footer>
+
+    <script>
+        // 0. CONTADOR DE VISITAS FUNCIONAL
+        let visitasGuardadas = localStorage.getItem('visitasProyectoFinal');
+        if (!visitasGuardadas) {
+            visitasGuardadas = 1;
+        } else {
+            visitasGuardadas = parseInt(visitasGuardadas) + 1;
+        }
+        localStorage.setItem('visitasProyectoFinal', visitasGuardadas);
+        document.getElementById('num-visitas').textContent = visitasGuardadas;
+
+        // FUNCION UNIFICADA PARA SELECCIONAR PREVENTA O CLASICOS
+        function seleccionarPelicula(titulo, esPreventa) {
+            document.getElementById('pago-pelicula').value = titulo;
+            window.location.href = '#compra';
+            
+            let mensaje = esPreventa 
+                ? `Has seleccionado la preventa de "${titulo}". Se aplicara un 15% de descuento al finalizar el pago.`
+                : `Has seleccionado el clasico "${titulo}". Ahora elige tus asientos y completa tu reserva.`;
+
+            Swal.fire({
+                title: 'Pelicula Seleccionada',
+                text: mensaje,
+                icon: 'success',
+                background: '#1f2833',
+                color: '#00f3ff',
+                confirmButtonColor: '#ff00ea'
+            });
+        }
+
+        // 1. GENERAR EL MAPA DE ASIENTOS
+        const contenedorAsientos = document.getElementById('contenedor-asientos');
+        const filas = ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P'];
+        
+        let htmlGrid = '<div class="fila-header"></div>'; 
+        for(let i = 1; i <= 12; i++) {
+            htmlGrid += `<div class="fila-header">${i}</div>`;
+        }
+
+        filas.forEach(letra => {
+            htmlGrid += `<div class="fila-header" style="display:flex; align-items:center; justify-content:center;">${letra}</div>`;
+            for(let i = 1; i <= 12; i++) {
+                const idAsiento = `${letra}${i}`;
+                htmlGrid += `<div class="asiento" id="asiento-${idAsiento}" onclick="seleccionarBoleto('${idAsiento}')" title="Asiento ${idAsiento}">👤</div>`;
+            }
+        });
+        contenedorAsientos.innerHTML = htmlGrid;
+
+        // 2. LOGICA DEL CARRITO Y PRECIOS
+        let totalCuenta = 0;
+        const listaArticulos = document.getElementById('lista-articulos');
+        const totalPagarDisplay = document.getElementById('total-pagar');
+
+        function actualizarTotal(cantidad) {
+            totalCuenta += parseFloat(cantidad);
+            totalPagarDisplay.textContent = totalCuenta.toFixed(2);
+        }
+
+        function seleccionarBoleto(idAsiento) {
+            const asientoDOM = document.getElementById(`asiento-${idAsiento}`);
+            
+            if(asientoDOM.classList.contains('seleccionado')) {
+                Swal.fire({ icon: 'info', title: 'Asiento Ocupado', text: 'Ya seleccionaste este asiento.', background: '#1f2833', color: '#fff' });
+                return;
+            }
+
+            Swal.fire({
+                title: `Asiento ${idAsiento}`,
+                text: 'Que tipo de boleto deseas adquirir?',
+                input: 'select',
+                inputOptions: {
+                    '8': 'Adulto ($8.00 USD)',
+                    '4': 'Nino ($4.00 USD)',
+                    '6': 'Jubilado ($6.00 USD)'
+                },
+                showCancelButton: true,
+                confirmButtonText: 'Agregar Boleto',
+                cancelButtonText: 'Cancelar',
+                background: '#1f2833',
+                color: '#00f3ff',
+                confirmButtonColor: '#ff00ea'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    asientoDOM.classList.add('seleccionado');
+                    const precio = result.value;
+                    let tipo = precio === '8' ? 'Adulto' : (precio === '6' ? 'Jubilado' : 'Nino');
+                    
+                    const li = document.createElement('li');
+                    li.innerHTML = `🎫 Boleto ${tipo} - Asiento <b>${idAsiento}</b> <span style="float:right">$${parseFloat(precio).toFixed(2)}</span>`;
+                    listaArticulos.appendChild(li);
+                    actualizarTotal(precio);
+                }
+            });
+        }
+
+        // 3. LOGICA MEJORADA DE COMBOS (CLIC Y DRAG & DROP)
+        
+        // Esta funcion se encarga de agregar el combo ya sea por clic o por arrastrar
+        function agregarComboOnClick(arrastrado) {
+            if(!arrastrado) return;
+            
+            if(arrastrado.classList.contains('en-carrito')) {
+                Swal.fire({ icon: 'info', title: 'Combo Agregado', text: 'Ya agregaste este combo al carrito.', background: '#1f2833', color: '#fff', timer: 1500, showConfirmButton: false });
+                return;
+            }
+
+            const precioCombo = arrastrado.getAttribute('data-precio');
+            const nombreCombo = arrastrado.innerText.split('(')[0].trim();
+            
+            arrastrado.classList.add('en-carrito'); 
+            arrastrado.style.opacity = '0.5';
+            arrastrado.setAttribute('draggable', 'false');
+            arrastrado.style.cursor = 'default';
+
+            const li = document.createElement('li');
+            li.innerHTML = `🍿 ${nombreCombo} <span style="float:right">$${parseFloat(precioCombo).toFixed(2)}</span>`;
+            listaArticulos.appendChild(li);
+            
+            actualizarTotal(precioCombo);
+        }
+
+        // Se mantiene la logica Drag & Drop conectada a la misma funcion
+        const itemsArrastrables = document.querySelectorAll('.item-arrastrable');
+        const dropZone = document.getElementById('carrito');
+
+        itemsArrastrables.forEach(item => {
+            item.addEventListener('dragstart', (e) => {
+                e.dataTransfer.setData('text/plain', e.target.id);
+            });
+        });
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault(); 
+            dropZone.classList.add('hover');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('hover');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('hover');
+            const idCombo = e.dataTransfer.getData('text/plain');
+            const arrastrado = document.getElementById(idCombo);
+            
+            // Llamamos a la nueva funcion unificada
+            agregarComboOnClick(arrastrado);
+        });
+
+        // 4. CANVAS (Dibujar una pantalla curva)
+        const canvas = document.getElementById('pantallaCine');
+        const ctx = canvas.getContext('2d');
+        ctx.shadowBlur = 20;
+        ctx.shadowColor = "#00f3ff";
+        ctx.strokeStyle = "#00f3ff";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(300, 120, 90, Math.PI + 0.3, Math.PI * 2 - 0.3);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#c5c6c7";
+        ctx.font = "14px Arial";
+        ctx.fillText("PANTALLA HOLOGRAFICA", 215, 15);
+
+        // 5. OTRAS FUNCIONES Y LA NUEVA FACHADA DE VIDEO
+        let tiempo = 900; 
+        setInterval(() => {
+            let m = Math.floor(tiempo / 60);
+            let s = tiempo % 60;
+            document.getElementById("contadorDisplay").textContent = `${m}:${s < 10 ? '0'+s : s}`;
+            if (tiempo > 0) tiempo--;
+        }, 1000);
+
+        let urlVideoActual = "";
+
+        function cargarDetalle(titulo, urlTrailer) {
+            document.getElementById('detalle-seccion').style.display = 'block';
+            document.getElementById('titulo-detalle').textContent = "Detalles: " + titulo;
+            
+            // Mostrar la fachada elegante y ocultar el iframe roto
+            document.getElementById('contenedor-video').style.display = 'flex';
+            document.getElementById('video-trailer').style.display = 'none';
+            document.getElementById('video-trailer').src = "";
+            urlVideoActual = urlTrailer;
+
+            document.getElementById('pago-pelicula').value = titulo;
+            window.location.href = '#detalle-seccion';
+        }
+
+        // FUNCION MODIFICADA: Abre el video en la misma pestana para evitar bloqueo en iPhone/Safari
+        function reproducirVideo() {
+            let urlDestino = urlVideoActual;
+            
+            // Convertimos el link 'embed' a un link normal para que se abra correctamente
+            if(urlVideoActual.includes('/embed/')){
+                let videoId = urlVideoActual.split('/embed/')[1].split('?')[0];
+                urlDestino = 'https://www.youtube.com/watch?v=' + videoId;
+            }
+            
+            // Solucion para iPhone (Safari): Navegacion directa en lugar de abrir pestana nueva
+            window.location.href = urlDestino;
+        }
+
+        function iniciarSesion(e) {
+            e.preventDefault();
+            Swal.fire({ title: 'Acceso Concedido', text: 'Bienvenido a CINEASTA.', icon: 'success', background: '#1f2833', color: '#00f3ff' });
+        }
+
+        function procesarPago(e) {
+            e.preventDefault();
+            const pelicula = document.getElementById('pago-pelicula').value;
+            const diaFuncion = document.getElementById('pago-dia').value;
+            const horaFuncion = document.getElementById('pago-hora').value;
+            
+            if(pelicula === "Selecciona una pelicula" || totalCuenta === 0) {
+                Swal.fire({ title: 'Error', text: 'Selecciona una pelicula y al menos un boleto en el mapa de asientos.', icon: 'error', background: '#1f2833', color: '#ff00ea' });
+                return;
+            }
+
+            let peliculasPreventa = ["La Odisea", "Avenger Doomsday", "Moana"];
+            let totalFinal = totalCuenta;
+            let mensajeDescuento = "";
+
+            if(peliculasPreventa.includes(pelicula)) {
+                let descuento = totalCuenta * 0.15;
+                totalFinal = totalCuenta - descuento;
+                mensajeDescuento = `<br><span style="color:#00ff00;">Descuento Preventa (15%): -$${descuento.toFixed(2)} USD</span>`;
+            }
+
+            Swal.fire({
+                title: 'Conectando con Banco...',
+                text: `Procesando pago de $${totalFinal.toFixed(2)} USD`,
+                timer: 2000,
+                didOpen: () => { Swal.showLoading() },
+                background: '#1f2833', color: '#fff'
+            }).then(() => {
+                Swal.fire({
+                    title: 'Pago Exitoso',
+                    html: `<b>Pelicula:</b> ${pelicula} <br><b>Funcion:</b> ${diaFuncion} a las ${horaFuncion} <br><b>Subtotal:</b> $${totalCuenta.toFixed(2)} USD${mensajeDescuento}<br><b>Total Pagado:</b> $${totalFinal.toFixed(2)} USD<br><br><i>Tu codigo de entrada es CINE-${Math.floor(Math.random()*9000)+1000}</i>`,
+                    icon: 'success', background: '#1f2833', color: '#00f3ff'
+                });
+            });
+        }
+    </script>
+</body>
+</html>
